@@ -34,6 +34,8 @@ public class StartupRunner implements CommandLineRunner {
             System.out.println("2) Search by model");
             System.out.println("3) Find by price");
             System.out.println("4) Find by release year");
+            System.out.println("5) Advanced search");
+            System.out.println("6) View by id");
             System.out.println("0) Quit");
             System.out.print("Choose: ");
 
@@ -42,6 +44,8 @@ public class StartupRunner implements CommandLineRunner {
                 case 2 -> findByModel(myScanner);
                 case 3 -> findByPrice(myScanner);
                 case 4 -> findByYear(myScanner);
+                case 5 -> advancedSearch(myScanner);
+                case 6 -> viewById(myScanner);
                 case 0 -> running = false;
                 default -> System.out.println("Unknown option.");
             }
@@ -80,6 +84,28 @@ public class StartupRunner implements CommandLineRunner {
         List<Sneaker> results = sneakerRepository.findByReleaseYear(year);
         for (Sneaker s : results) {
             System.out.println(s.getModel() + " (" + s.getReleaseYear() + ")");
+        }
+    }
+
+    private void advancedSearch(Scanner myScanner) {
+        System.out.print("Maximum price: ");
+        double maxPrice = myScanner.nextDouble();
+        System.out.print("Released on or after year: ");
+        int minYear = myScanner.nextInt();
+        List<Sneaker> results = sneakerRepository.search(maxPrice, minYear);
+        for (Sneaker s : results) {
+            System.out.println(s.getModel() + " (" + s.getPrice() + ", " + s.getReleaseYear() + ")");
+        }
+    }
+
+    private void viewById(Scanner myScanner) {
+        System.out.print("Sneaker id: ");
+        int id = myScanner.nextInt();
+        Sneaker sneaker = sneakerRepository.findById((long) id).orElse(null);
+        if (sneaker == null) {
+            System.out.println("No sneaker with that id.");
+        } else {
+            System.out.println(sneaker.getId() + " - " + sneaker.getModel() + " (" + sneaker.getPrice() + ")");
         }
     }
 
